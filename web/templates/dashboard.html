@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Кабинет — zonyxvpn{% endblock %}
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+  <h1 class="font-display text-3xl font-bold mb-8">Твой кабинет</h1>
+  {% if profile.demo %}<p class="card p-4 text-warm mb-5">Тестовый режим: платежи и пополнения имитируются, деньги не списываются с карты.</p>{% endif %}
+  {% include 'shared.html' %}
+
+  {% if error %}
+  <div class="card p-4 mb-6 text-sm text-warm">{{ error }}</div>
+  {% endif %}
+  {% if request.query_params.get('paid') == '1' %}
+  <div class="card p-4 mb-6 text-sm text-signal">Проверь статус в истории платежей. Активация после подтверждения может занять несколько минут.</div>
+  {% elif request.query_params.get('paid') == '0' %}
+  <div class="card p-4 mb-6 text-sm text-warm">Оплата не завершена. Можно попробовать ещё раз.</div>
+  {% endif %}
+  {% if request.query_params.get('top_up') == '1' %}
+  <div class="card p-4 mb-6 text-sm text-signal">Пополнение принято. Баланс обновится после подтверждения платежа.</div>
+  {% elif request.query_params.get('top_up') == '0' %}
+  <div class="card p-4 mb-6 text-sm text-warm">Пополнение не завершено.</div>
+  {% endif %}
+
+  {% if notifications %}
+  <div class="space-y-3 mb-8">
+    {% for notification in notifications[:5] %}
+    <div class="card p-4 {% if not notification.read_at %}border-signal/50{% endif %}">
+      <p class="font-medium">{{ notification.title }}</p>
+      <p class="text-sm text-textmuted mt-1">{{ notification.message }}</p>
+      {% if not notification.read_at %}<form method="post" action="/dashboard/read/{{ notification.id }}"><button class="text-signal text-sm">Прочитано</button></form>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Биллинг -->
+  <div class="card card-glow p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-textmuted text-sm mb-1">Текущая стоимость подписки</p>
+      <p class="font-display text-3xl font-bold">{{ billing.monthly_price }}₽<span class="text-base font-normal text-textmuted">/мес</span></p>
+      <p class="text-sm text-textmuted mt-1">
+        Лимит: {{ billing.active_devices_count }} ·
+        статус: {{ state_label }}
+        {% if billing.next_billing_date %} · следующее списание {{ billing.next_billing_date[:10] }}{% endif %}
+      </p>
+      <p class="text-sm mt-3"><span class="text-textmuted">Баланс:</span> <span class="font-medium">{{ billing.balance_rub }}₽</span></p>
+    </div>
+    <div class="flex flex-col gap-3 min-w-[190px]">
+      {% if profile.blocked %}<p class="text-warm">Сначала устрани превышение лимита.</p>
+      {% elif billing.activation_pending %}
+      <p class="text-sm text-warm">Платёж получен. Ждём активации на сервере.</p>
+      {% elif billing.monthly_price > 0 and not billing.admin_blocked %}
+      {% if billing.online_payments_available %}<form method="post" action="/dashboard/pay"><button class="px-6 py-3 rounded-full bg-signal text-bgdeep">Оплатить {{ billing.monthly_price }} ₽</button></form>
+      {% else %}<p class="text-sm text-textmuted">Онлайн-оплата пока не подключена. Для пополнения свяжись с поддержкой.</p>{% endif %}
+      <form method="post" action="/dashboard/renew"><button class="text-signal" {% if billing.balance_rub < billing.monthly_price %}disabled{% endif %}>Списать {{ billing.monthly_price }} ₽ за 30 дней</button></form>
+      {% endif %}
+      <form method="post" action="/dashboard/auto-renew" class="flex items-center justify-between gap-3 card px-3 py-2">
+        <span class="text-xs text-textmuted">Автопродление</span>
+        <input type="hidden" name="enabled" value="0">
+        <input type="checkbox" name="enabled" value="1" {% if billing.auto_renew %}checked{% endif %} onchange="this.form.submit()" class="accent-signal">
+      </form>
+    </div>
+  </div>
+
+  {% if billing.online_payments_available %}<div class="grid sm:grid-cols-2 gap-4 mb-8">
+    <form method="post" action="/dashboard/balance" class="card p-5">
+      <h2 class="font-display text-lg font-bold mb-2">Пополнить баланс</h2>
+      <p class="text-sm text-textmuted mb-4">Средства используются для автопродления подписки.</p>
+      <div class="flex gap-2">
+        <input type="number" name="amount" min="50" max="100000" step="1" value="300" required
+          class="w-full bg-bgdeep border border-surfaceline rounded-lg px-3 py-2 text-sm focus:border-signal outline-none">
+        <button class="px-4 py-2 rounded-lg bg-signal text-bgdeep font-medium text-sm whitespace-nowrap">Пополнить</button>
+      </div>
+    </form>
+    <div class="card p-5">
+      <h2 class="font-display text-lg font-bold mb-2">Реферальная программа</h2>
+      <p class="text-sm text-textmuted mb-3">Пригласи друга: тебе 100 ₽, ему 50 ₽ после первой оплаты.</p>
+      {% if billing.referral_code %}
+      <div class="mono-box text-xs mb-3">https://t.me/{{ bot_username }}?start=ref_{{ billing.referral_code }}</div>
+      {% endif %}
+      <form method="post" action="/dashboard/referral" class="flex gap-2">
+        <input type="text" name="code" maxlength="16" placeholder="Код друга" class="w-full bg-bgdeep border border-surfaceline rounded-lg px-3 py-2 text-sm focus:border-signal outline-none">
+        <button class="px-4 py-2 rounded-lg border border-surfaceline hover:border-signal text-sm whitespace-nowrap">Применить</button>
+      </form>
+    </div>
+  </div>{% else %}<p class="card p-4 mb-8 text-sm text-textmuted">Реферальные начисления появятся после запуска онлайн-оплаты.</p>{% endif %}
+
+  <details class="card p-5 mb-6"><summary>История платежей и баланса</summary>
+    {% for o in history.orders %}<p>{{ o.date[:10] }} · {{ 'Пополнение' if o.purpose=='top_up' else 'Подписка' }} · {{ o.amount }} ₽ · {{ {'processing':'Активация','pending':'Ожидает оплаты','paid':'Оплачено','failed':'Отменено','expired':'Истекло'}.get(o.status,o.status) }}</p>{% endfor %}
+    <h3 class="mt-3">Движение средств</h3>{% for r in history.balance %}<p>{{ r.date[:10] }} · {{ r.label }} · {{ r.amount }} ₽</p>{% endfor %}
+  </details>
+</section>
+
+<script>
+function copyLink(deviceId, btn) {
+  const text = document.getElementById('sub-' + deviceId).textContent.trim();
+  const showCopied = () => {
+    const original = btn.textContent;
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+  } else {
+    // navigator.clipboard недоступен на http (не secure context) или в старых браузерах
+    fallbackCopy(text, showCopied);
+  }
+}
+
+function fallbackCopy(text, onSuccess) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    if (!document.execCommand('copy')) throw new Error('copy');
+    onSuccess();
+  } catch (e) {
+    prompt('Скопируй ссылку вручную:', text);
+  }
+  document.body.removeChild(textarea);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+  <div class="flex flex-col sm:flex-row gap-8">
+    <nav class="sm:w-48 flex sm:flex-col gap-2 flex-wrap">
+      <a href="/admin" class="px-3 py-2 rounded-lg text-sm hover:bg-surface transition-colors">Статистика</a>
+      <a href="/admin/users" class="px-3 py-2 rounded-lg text-sm hover:bg-surface transition-colors">Пользователи</a>
+      <a href="/admin/support" class="px-3 py-2 text-sm text-signal">Обращения</a>
+      <a href="/admin/news" class="px-3 py-2 rounded-lg text-sm hover:bg-surface transition-colors">Новости</a>
+      <a href="/admin/legal" class="px-3 py-2 rounded-lg text-sm hover:bg-surface transition-colors">Документы</a>
+      <a href="/admin/broadcast" class="px-3 py-2 rounded-lg text-sm hover:bg-surface transition-colors">Рассылка</a>
+    </nav>
+    <div class="flex-1 min-w-0">
+      {% block admin_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

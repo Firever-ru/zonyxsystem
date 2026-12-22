@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-16 text-center">
+  <h1 class="font-display text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight mb-6">
+    Одна подписка —<br class="hidden sm:block"> доступ ко <span class="text-signal">всем серверам</span> сразу
+  </h1>
+  <p class="text-textmuted text-lg max-w-2xl mx-auto mb-10">
+    Быстрый и стабильный интернет без разрывов соединения. Установил один раз — дальше просто пользуешься,
+    без разбирательств с настройками.
+  </p>
+  <div class="flex flex-col sm:flex-row gap-3 justify-center items-center mb-16">
+    {% if user %}
+      <a href="/dashboard" class="px-7 py-3 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity">Открыть кабинет</a>
+    {% else %}
+      <a href="/login" class="px-7 py-3 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity">Начать пользоваться</a>
+    {% endif %}
+  </div>
+
+  <!-- Сигнатурная анимация: пульсирующий щит — образ защиты соединения -->
+  <div class="flex justify-center">
+    <svg viewBox="0 0 200 200" class="w-40 h-40" aria-hidden="true">
+      <circle cx="100" cy="100" r="30" fill="none" stroke="#35D0A0" stroke-width="1.5" class="ping-ring"/>
+      <circle cx="100" cy="100" r="30" fill="none" stroke="#35D0A0" stroke-width="1.5" class="ping-ring" style="animation-delay: 1s"/>
+      <circle cx="100" cy="100" r="30" fill="none" stroke="#35D0A0" stroke-width="1.5" class="ping-ring" style="animation-delay: 2s"/>
+      <path d="M100 55 L135 70 V100 C135 125 120 142 100 150 C80 142 65 125 65 100 V70 Z"
+        fill="#131A2B" stroke="#35D0A0" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M85 100 L96 111 L118 87" fill="none" stroke="#35D0A0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-16 border-t border-surfaceline">
+  <h2 class="font-display text-2xl font-bold mb-8 text-center">Тариф — один, простой</h2>
+  <div class="max-w-md mx-auto card card-glow p-8 text-center">
+    <p class="text-textmuted text-sm mb-1">за первое устройство</p>
+    <p class="font-display text-5xl font-bold mb-1">{{ price_first_device }}<span class="text-2xl">₽</span><span class="text-base text-textmuted">/мес</span></p>
+    <p class="text-textmuted text-sm mb-6">каждое следующее устройство — <span class="text-signal font-medium">+{{ price_extra_device }}₽/мес</span></p>
+    <p class="text-sm text-[#EDEFF5]">Доступ ко всем активным серверам одновременно — сколько бы их ни было.</p>
+  </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-16 border-t border-surfaceline">
+  <h2 class="font-display text-2xl font-bold mb-10 text-center">Как это работает</h2>
+  <div class="grid sm:grid-cols-3 gap-6">
+    <div>
+      <span class="font-display text-signal text-3xl font-bold">01</span>
+      <h3 class="font-medium mt-3 mb-1">Начни в Telegram</h3>
+      <p class="text-sm text-textmuted">Открой бота и нажми Start — аккаунт сразу готов и в боте, и на сайте.</p>
+    </div>
+    <div>
+      <span class="font-display text-signal text-3xl font-bold">02</span>
+      <h3 class="font-medium mt-3 mb-1">Добавь устройство</h3>
+      <p class="text-sm text-textmuted">Назови устройство и проверь стоимость подписки. После активации появится ссылка для подключения.</p>
+    </div>
+    <div>
+      <span class="font-display text-signal text-3xl font-bold">03</span>
+      <h3 class="font-medium mt-3 mb-1">Оплати и подключайся</h3>
+      <p class="text-sm text-textmuted">Оплати подписку напрямую или с баланса. Добавь ссылку в VPN-приложение и выбери страну. Автопродление — по желанию.</p>
+    </div>
+  </div>
+</section>
+
+{% if news %}
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-16 border-t border-surfaceline">
+  <div class="flex items-center justify-between mb-8">
+    <h2 class="font-display text-2xl font-bold">Новости</h2>
+    <a href="/news" class="text-sm text-signal hover:underline">Все новости →</a>
+  </div>
+  <div class="grid sm:grid-cols-3 gap-5">
+    {% for item in news %}
+    <a href="/news/{{ item.id }}" class="card p-5 hover:border-signal transition-colors block">
+      <h3 class="font-medium mb-2">{{ item.title }}</h3>
+      <p class="text-sm text-textmuted line-clamp-3">{{ item.content_markdown[:120] }}{% if item.content_markdown|length > 120 %}…{% endif %}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Админ — статистика{% endblock %}
+{% block admin_content %}
+<h1 class="font-display text-2xl font-bold mb-6">Статистика</h1>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="card p-5">
+    <p class="text-textmuted text-sm mb-1">Пользователей</p>
+    <p class="font-display text-3xl font-bold">{{ stats.users_count }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-textmuted text-sm mb-1">Активных устройств</p>
+    <p class="font-display text-3xl font-bold">{{ stats.active_devices_count }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-textmuted text-sm mb-1">Активных серверов</p>
+    <p class="font-display text-3xl font-bold">{{ stats.servers_count }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-textmuted text-sm mb-1">Доход за 30 дней</p>
+    <p class="font-display text-3xl font-bold text-signal">{{ stats.revenue_30d }}₽</p>
+  </div>
+</div>
+{% endblock %}

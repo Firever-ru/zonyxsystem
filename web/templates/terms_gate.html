@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Подтверди документы — zonyxvpn{% endblock %}
+{% block content %}
+<section class="max-w-xl mx-auto px-4 sm:px-6 pt-16 pb-24">
+  <h1 class="font-display text-2xl font-bold mb-4">Прежде чем продолжить</h1>
+  <p class="text-textmuted mb-8">Ознакомься и прими политику конфиденциальности и пользовательское соглашение.</p>
+
+  <div class="flex flex-col gap-3 mb-8">
+    <a href="/privacy" target="_blank" class="card p-4 hover:border-signal transition-colors">📄 Политика конфиденциальности →</a>
+    <a href="/terms" target="_blank" class="card p-4 hover:border-signal transition-colors">📄 Пользовательское соглашение →</a>
+  </div>
+
+  <form method="post" action="/dashboard/accept-terms">
+    <input type="hidden" name="version" value="{{ current_version }}">
+    <button type="submit" class="w-full px-6 py-3 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity">Согласен, продолжить</button>
+  </form>
+</section>
+{% endblock %}

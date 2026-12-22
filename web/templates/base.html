@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}zonyxvpn — доступ ко всем серверам сразу{% endblock %}</title>
+  <meta name="description" content="Один аккаунт Telegram — доступ ко всем серверам подписки сразу. Просто, быстро, честно.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgdeep: '#0A0E17',
+            surface: '#131A2B',
+            surfaceline: '#232B41',
+            textmuted: '#8B93A7',
+            signal: '#35D0A0',
+            warm: '#FF8A5B',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-bgdeep text-[#EDEFF5] font-body min-h-screen flex flex-col antialiased">
+  <header class="border-b border-surfaceline sticky top-0 bg-bgdeep/90 backdrop-blur z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a href="/" class="font-display text-xl font-bold tracking-tight">zonyx<span class="text-signal">vpn</span></a>
+      <nav class="flex flex-wrap justify-end items-center gap-2 sm:gap-5 text-sm">
+        <a href="/news" class="hidden sm:inline hover:text-signal transition-colors">Новости</a>
+        {% if user %}
+          <a href="/support" class="text-signal">Помощь</a>
+          {% if user.is_admin %}<a href="/admin" class="inline hover:text-signal transition-colors">Админ</a>{% endif %}
+          <a href="/dashboard" class="px-4 py-2 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">Кабинет</a>
+        {% else %}
+          <a href="/login" class="px-4 py-2 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">Войти</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-surfaceline mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-textmuted">
+      <span>© 2026 zonyxvpn</span>
+      <div class="flex gap-5">
+        <a href="/privacy" class="hover:text-signal transition-colors">Конфиденциальность</a>
+        <a href="/terms" class="hover:text-signal transition-colors">Условия</a>
+        {% if bot_username %}<a href="https://t.me/{{ bot_username }}" class="hover:text-signal transition-colors">Telegram-бот</a>{% endif %}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

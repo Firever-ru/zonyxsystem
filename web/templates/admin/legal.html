@@ -1,0 +1,32 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Админ — документы{% endblock %}
+{% block admin_content %}
+<h1 class="font-display text-2xl font-bold mb-2">Правовые документы</h1>
+<p class="text-sm text-textmuted mb-6">
+  При публикации новой версии любого из двух документов все пользователи
+  будут обязаны заново принять оба (версия растёт общая), пока не нажмут
+  "Согласен" на экране входа в кабинет.
+</p>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <div>
+    <h2 class="font-medium mb-3">Политика конфиденциальности {% if privacy %}<span class="text-xs text-textmuted">(версия {{ privacy.version }})</span>{% endif %}</h2>
+    <form method="post" action="/admin/legal" class="card p-5 flex flex-col gap-3">
+      <input type="hidden" name="doc_type" value="privacy_policy">
+      <textarea name="content_markdown" rows="14" required
+        class="bg-bgdeep border border-surfaceline rounded-lg px-4 py-3 text-sm font-mono placeholder:text-textmuted focus:border-signal outline-none">{{ privacy.content_markdown if privacy else '' }}</textarea>
+      <button type="submit" class="self-start px-6 py-3 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity">Опубликовать новую версию</button>
+    </form>
+  </div>
+
+  <div>
+    <h2 class="font-medium mb-3">Пользовательское соглашение {% if terms %}<span class="text-xs text-textmuted">(версия {{ terms.version }})</span>{% endif %}</h2>
+    <form method="post" action="/admin/legal" class="card p-5 flex flex-col gap-3">
+      <input type="hidden" name="doc_type" value="terms_of_service">
+      <textarea name="content_markdown" rows="14" required
+        class="bg-bgdeep border border-surfaceline rounded-lg px-4 py-3 text-sm font-mono placeholder:text-textmuted focus:border-signal outline-none">{{ terms.content_markdown if terms else '' }}</textarea>
+      <button type="submit" class="self-start px-6 py-3 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity">Опубликовать новую версию</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

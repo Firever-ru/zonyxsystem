@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Админ — новости{% endblock %}
+{% block admin_content %}
+<h1 class="font-display text-2xl font-bold mb-6">Новости</h1>
+
+<form method="post" action="/admin/news" class="card p-5 flex flex-col gap-3 mb-8">
+  <input type="text" name="title" placeholder="Заголовок" required maxlength="255"
+    class="bg-bgdeep border border-surfaceline rounded-lg px-4 py-3 text-sm placeholder:text-textmuted focus:border-signal outline-none">
+  <textarea name="content_markdown" placeholder="Текст (можно markdown)" required rows="5"
+    class="bg-bgdeep border border-surfaceline rounded-lg px-4 py-3 text-sm placeholder:text-textmuted focus:border-signal outline-none"></textarea>
+  <label class="flex items-center gap-2 text-sm text-textmuted">
+    <input type="checkbox" name="is_published" value="1" checked class="accent-signal">
+    Опубликовать сразу
+  </label>
+  <button type="submit" class="self-start px-6 py-3 rounded-full bg-signal text-bgdeep font-medium hover:opacity-90 transition-opacity">Создать новость</button>
+</form>
+
+<div class="flex flex-col gap-3">
+  {% for item in news %}
+  <div class="card p-4 flex items-center justify-between gap-4">
+    <div class="min-w-0">
+      <p class="font-medium truncate">{{ item.title }}</p>
+      <p class="text-xs text-textmuted">{{ item.created_at[:10] }}</p>
+    </div>
+    <form method="post" action="/admin/news/{{ item.id }}/delete" onsubmit="return confirm('Удалить новость?')">
+      <button type="submit" class="text-xs text-warm hover:underline whitespace-nowrap">Удалить</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="card p-8 text-center text-textmuted">Новостей пока нет.</div>
+  {% endfor %}
+</div>
+{% endblock %}

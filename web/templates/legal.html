@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — zonyxvpn{% endblock %}
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 sm:px-6 py-12">
+  <h1 class="font-display text-3xl font-bold mb-8">{{ title }}</h1>
+  {% if doc %}
+  <div class="prose prose-invert max-w-none text-[#EDEFF5] leading-relaxed">
+    {{ doc.content_markdown|markdown|safe }}
+  </div>
+  {% else %}
+  <div class="card p-8 text-center text-textmuted">Документ пока не опубликован.</div>
+  {% endif %}
+</section>
+{% endblock %}

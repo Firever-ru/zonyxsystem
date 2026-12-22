@@ -1,0 +1,17 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Админ — рассылка{% endblock %}
+{% block admin_content %}
+<h1 class="font-display text-2xl font-bold mb-6">Рассылка в Telegram</h1>
+
+{% if result %}
+<div class="card p-4 mb-6 text-sm">
+  Отправлено: <span class="text-signal">{{ result.sent }}</span> из {{ result.total }}{% if result.failed %}, не доставлено: <span class="text-warm">{{ result.failed }}</span>{% endif %}
+</div>
+{% endif %}
+
+<form method="post" action="/admin/broadcast" class="card p-5 flex flex-col gap-3" onsubmit="return confirm('Отправить это сообщение ВСЕМ пользователям бота?')">
+  <textarea name="text" placeholder="Текст сообщения (поддерживается HTML-разметка Telegram: <b>жирный</b>, <i>курсив</i>)" required rows="6"
+    class="bg-bgdeep border border-surfaceline rounded-lg px-4 py-3 text-sm placeholder:text-textmuted focus:border-signal outline-none"></textarea>
+  <button type="submit" class="self-start px-6 py-3 rounded-full bg-warm text-bgdeep font-medium hover:opacity-90 transition-opacity">Отправить всем</button>
+</form>
+{% endblock %}

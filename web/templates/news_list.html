@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Новости — zonyxvpn{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+  <h1 class="font-display text-3xl font-bold mb-8">Новости</h1>
+  <div class="flex flex-col gap-4">
+    {% for item in news %}
+    <a href="/news/{{ item.id }}" class="card p-5 hover:border-signal transition-colors block">
+      <h2 class="font-medium mb-2">{{ item.title }}</h2>
+      <p class="text-sm text-textmuted line-clamp-2">{{ item.content_markdown[:180] }}{% if item.content_markdown|length > 180 %}…{% endif %}</p>
+      <p class="text-xs text-textmuted mt-3">{{ item.created_at[:10] }}</p>
+    </a>
+    {% else %}
+    <div class="card p-8 text-center text-textmuted">Пока новостей нет.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

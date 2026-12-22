@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — zonyxvpn{% endblock %}
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 sm:px-6 py-12">
+  <a href="/news" class="text-sm text-textmuted hover:text-signal transition-colors">← Все новости</a>
+  <h1 class="font-display text-3xl font-bold mt-4 mb-2">{{ item.title }}</h1>
+  <p class="text-xs text-textmuted mb-8">{{ item.created_at[:10] }}</p>
+  <div class="prose prose-invert max-w-none text-[#EDEFF5] leading-relaxed">
+    {{ item.content_markdown|markdown|safe }}
+  </div>
+</section>
+{% endblock %}

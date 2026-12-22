@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Админ — пользователи{% endblock %}
+{% block admin_content %}
+<h1 class="font-display text-2xl font-bold mb-6">Пользователи</h1>
+{% if request.query_params.get('credited') %}<p class="card p-3 mb-4 text-signal">Оплата записана и зачислена на баланс.</p>{% endif %}
+{% if request.query_params.get('error') %}<p class="card p-3 mb-4 text-warm">{{ request.query_params.get('error') }}</p>{% endif %}
+
+<form method="get" action="/admin/users" class="mb-6 flex gap-3">
+  <input type="text" name="search" value="{{ search }}" placeholder="Поиск по Telegram ID"
+    class="flex-1 bg-bgdeep border border-surfaceline rounded-lg px-4 py-2 text-sm placeholder:text-textmuted focus:border-signal outline-none">
+  <button type="submit" class="px-5 py-2 rounded-lg border border-surfaceline hover:border-signal transition-colors text-sm">Найти</button>
+</form>
+
+<div class="card overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-textmuted border-b border-surfaceline">
+        <th class="px-4 py-3 font-normal">Telegram ID</th>
+        <th class="px-4 py-3 font-normal">Устройств</th>
+        <th class="px-4 py-3 font-normal">Тариф</th>
+        <th class="px-4 py-3 font-normal">Баланс</th>
+        <th class="px-4 py-3 font-normal">Статус</th>
+        <th class="px-4 py-3 font-normal">Регистрация</th>
+        <th class="px-4 py-3 font-normal"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr class="border-b border-surfaceline last:border-0">
+        <td class="px-4 py-3">{{ u.telegram_id }}{% if u.is_admin %} <span class="text-xs text-signal">админ</span>{% endif %}</td>
+        <td class="px-4 py-3">{{ u.active_devices_count }}</td>
+        <td class="px-4 py-3">{{ u.monthly_price }}₽</td>
+        <td class="px-4 py-3">Баланс: {{ u.balance_rub }}₽</td>
+        <td class="px-4 py-3">{{ u.billing_status or "—" }}</td>
+        <td class="px-4 py-3 text-textmuted">{{ u.created_at[:10] }}</td>
+        <td class="px-4 py-3">
+          <form method="post" action="/admin/users/{{ u.id }}/toggle-access" class="flex gap-2">
+            <input type="hidden" name="enable" value="1">
+            <button type="submit" class="text-signal hover:underline text-xs">Включить</button>
+          </form>
+          <form method="post" action="/admin/users/{{ u.id }}/toggle-access" class="flex gap-2 mt-1">
+            <input type="hidden" name="enable" value="0">
+            <button type="submit" class="text-warm hover:underline text-xs">Отключить</button>
+          </form>
+          <details class="mt-2"><summary class="cursor-pointer text-xs">Записать полученную оплату</summary>
+            <form method="post" action="/admin/users/{{ u.id }}/manual-payment" class="mt-2 grid gap-2 min-w-48">
+              <input type="number" name="amount" min="1" max="100000" required placeholder="Сумма, ₽" class="bg-bgdeep border border-surfaceline rounded px-2 py-1">
+              <input type="text" name="note" minlength="3" maxlength="300" required placeholder="Основание / комментарий" class="bg-bgdeep border border-surfaceline rounded px-2 py-1">
+              <input type="hidden" name="operation_id" value="{{ operation_ids[u.id] }}">
+              <button class="text-signal text-xs">Зачислить на баланс</button>
+            </form>
+          </details>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="px-4 py-8 text-center text-textmuted">Никого не нашли.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
