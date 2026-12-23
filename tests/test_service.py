@@ -230,10 +230,13 @@ class Service(unittest.IsolatedAsyncioTestCase):
 
     async def test_payments_disabled_and_manual_credit(self):
         from app.config import settings
+        from app.services.payments import checkout_available
+        self.enterContext(patch.object(settings, 'demo_payments', False))
         from web.api_client import CoreAPIError
         from app.models import BalanceTransaction
         await web_api.set_plan(self.uid, 1)
         self.enterContext(patch.object(settings, 'rollypay_enabled', False))
+        self.assertFalse(checkout_available(self.user))
         with self.assertRaises(CoreAPIError):
             await web_api.create_top_up(self.uid, 100, 'https://test', 'https://test')
         with self.assertRaises(CoreAPIError):
@@ -243,15 +246,43 @@ class Service(unittest.IsolatedAsyncioTestCase):
             (await db.get(User, owner['id'])).is_admin = True
         payload = {'admin_user_id': owner['id'], 'amount': 180, 'note': 'Перевод 987654',
                    'operation_id': 'a' * 32}
+        form_operation = 'b' * 32
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=website),base_url='https://test') as site:
+            with patch('web.routers.admin._require_admin', new=AsyncMock(return_value=(owner, None))):
+                first = await site.post(f'/admin/users/{self.uid}/manual-payment',
+                    data={'amount':'180','note':'Перевод 987655','operation_id':form_operation}, follow_redirects=True)
+                self.assertIn('Оплата записана и зачислена', first.text)
+                second = await site.post(f'/admin/users/{self.uid}/manual-payment',
+                    data={'amount':'180','note':'Перевод 987655','operation_id':form_operation}, follow_redirects=True)
+                self.assertIn('Оплата записана и зачислена', second.text)
         first = await self.api.post(f"/admin/users/{self.uid}/manual-payment", json=payload)
         second = await self.api.post(f"/admin/users/{self.uid}/manual-payment", json=payload)
         self.assertEqual(first.status_code, 200, first.text)
         self.assertEqual(second.status_code, 200, second.text)
         self.assertTrue(second.json()['already_processed'])
         async with async_session_maker() as db:
-            self.assertEqual((await dp.account(db,self.uid)).balance_rub, 180)
+            self.assertEqual((await dp.account(db,self.uid)).balance_rub, 360)
             self.assertEqual(await db.scalar(select(BalanceTransaction.external_key).where(
                 BalanceTransaction.external_key == 'manual-payment:' + 'a' * 32,
                 BalanceTransaction.user_id == self.uid)), 'manual-payment:' + 'a' * 32)
         self.assertTrue(await web_api.renew(self.uid))
-        self.assertEqual((await web_api.get_billing_account(self.uid))['balance_rub'], 80)
+        self.assertEqual((await web_api.get_billing_account(self.uid))['balance_rub'], 260)
+
+    async def test_provider_sandbox_restrictions_and_markers(self):
+        from app.config import settings
+        from app.services.payments import checkout_available
+        self.enterContext(patch.object(settings, 'demo_payments', False))
+        self.enterContext(patch.object(settings, 'rollypay_enabled', True))
+        self.enterContext(patch.object(settings, 'rollypay_test_mode', True))
+        self.enterContext(patch.object(settings, 'rollypay_test_telegram_ids', '123456'))
+        self.assertTrue(checkout_available(self.user))
+        owner = await bot_api.get_or_create_user(999321)
+        self.assertFalse(checkout_available(owner))
+        await web_api.set_plan(self.uid, 1)
+        with patch('app.routers.orders.RollyPayClient.create_payment',
+                   new=AsyncMock(return_value={'payment_url':'https://pay.test','provider_order_id':'sandbox-order'})) as create:
+            order = await web_api.create_order(self.uid,'https://test/success','https://test/fail')
+            async with async_session_maker() as db:
+                stored_order = await db.get(Order, order['id'])
+                self.assertTrue(stored_order.provider_test)
+            self.assertEqual(create.await_args.kwargs['order_id'], order['id'])

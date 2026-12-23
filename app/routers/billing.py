@@ -10,7 +10,7 @@ from app.models import BillingAccount, User, UserNotification
 from app.schemas import BillingAccountOut, BillingSettingsUpdate, TopUpRequest, UserNotificationOut
 from app.services.billing import create_notification, renew_from_balance
 from app.services.rollypay_client import RollyPayClient
-from app.services.payments import require_checkout
+from app.services.payments import require_checkout, checkout_available
 from app.config import settings
 
 router = APIRouter(prefix="/billing", tags=["billing"])
@@ -30,7 +30,7 @@ async def get_billing_account(user_id: str, db: AsyncSession = Depends(get_db)):
     ).limit(1))
     return BillingAccountOut.model_validate(billing).model_copy(
         update={"referral_code": user.referral_code, "activation_pending": pending is not None,
-                "online_payments_available": settings.rollypay_enabled or settings.demo_payments}
+                "online_payments_available": checkout_available(user)}
     )
 
 
